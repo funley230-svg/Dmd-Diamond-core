@@ -53,5 +53,5 @@ A physical Android phone, Safari, Firefox, a screen reader, load or stress, and 
 ## Added later: Learn, Developer Hub and the token contract
 
 - **Learn (English and Urdu) and Developer Hub**: covered by the real-browser run above, in both server mode and `file://` mode. Checks include the known SHA-256 of "abc", the right-to-left Urdu switch, that the choice is remembered after a reload, and a read-only API call that returns the fixed supply.
-- **Solidity contract (`chain/`)**: **written, never compiled and never run.** This environment has no Solidity compiler and no network access. The Hardhat tests in `chain/test/` have not been executed. Run them for free with GitHub Actions (`.github/workflows/contracts.yml`) or on your own computer before trusting anything about the contract.
+- **Solidity contract (`chain/`)**: **compiled and tested on GitHub Actions.** GitHub Actions run 49237948648 (2026-12-14, Node 22): the contract compiled and all 8 tests passed (8 passing). Not audited, not deployed. The first two CI attempts failed on dependency installation (a native Hardhat library, then a peer-dependency conflict from a version pin I tried); the fix was Node 22 with the original version range.
 - **Not tested**: a physical Android phone, Safari, Firefox, a screen reader, any independent security review.

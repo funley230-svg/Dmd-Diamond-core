@@ -1,5 +1,5 @@
 // Run with: npx hardhat test   (see chain/README.md)
-// STATUS: written, not yet run by the author. The first CI run is the first real test.
+// STATUS: 8 passing on GitHub Actions run 49237948648 (2026-12-14).
 const { expect } = require("chai");
 const { ethers } = require("hardhat");
 

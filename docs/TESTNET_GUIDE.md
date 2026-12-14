@@ -1,6 +1,6 @@
 # Base Sepolia test token: how to run and deploy (testnet only)
 
-**Status of the contract: written, not compiled, not run, not audited.** I had no Solidity compiler where I worked, so nothing in `chain/` has been executed. The first run on GitHub Actions is the first real test. Do not describe the token as tested until that run is green.
+**Status of the contract: compiled, 8 tests passing, not audited, not deployed.** GitHub Actions run 49237948648 (2026-12-14, Node 22): the contract compiled and all 8 tests passed (8 passing). Not audited, not deployed. Passing tests are not a security audit.
 
 This is a learning exercise on a **free test network**. Test tokens have no value. Do not sell them, promote them as an investment or ask anyone for money.
 

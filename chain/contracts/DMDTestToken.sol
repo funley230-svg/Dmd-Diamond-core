@@ -9,7 +9,7 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 ///      no pausing, no fees, no blacklist and no upgrade path. The whole supply is minted
 ///      once, in the constructor, to the address chosen at deployment.
 ///
-///      STATUS: written but NOT compiled or tested in the environment where it was authored.
+///      STATUS: compiled and 8 Hardhat tests passing on GitHub Actions run 49237948648. NOT audited, NOT deployed.
 ///      Run `npx hardhat test` (see chain/README) before relying on it. It has not been audited.
 contract DMDTestToken is ERC20 {
     /// @notice Fixed supply: 100,000,000 tokens with 18 decimals.

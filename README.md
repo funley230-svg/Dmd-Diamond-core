@@ -32,7 +32,7 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 ## Roadmap and testnet
 
 - `docs/ROADMAP.md` lists all 15 modules with honest statuses. Several (Pay, Merchant, Community, AI Assistant) are concepts only.
-- `chain/` holds a test token for Base Sepolia. It has not been compiled or run yet. See `docs/TESTNET_GUIDE.md`.
+- `chain/` holds a test token for Base Sepolia. It compiles and its 8 tests pass on GitHub Actions (run 49237948648). It is not audited and not deployed. See `docs/TESTNET_GUIDE.md`.
 - `docs/MAINNET_READINESS.md`: not ready. `docs/AI_POLICY.md`: AI never moves funds or touches keys.
 
 ## Honest status
