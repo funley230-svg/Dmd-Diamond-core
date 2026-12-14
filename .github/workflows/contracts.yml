@@ -1,0 +1,43 @@
+name: tests
+
+# Free on public GitHub repositories. Runs on every push so nobody has to trust a claim: the result is public.
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-and-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Backend tests (warnings as errors)
+        run: python -W error::ResourceWarning -m unittest discover -s tests
+      - name: Browser engine tests
+        run: node --test tests/js/engine.test.js
+      - name: Generated files are up to date
+        run: |
+          python tools/build_rules.py
+          git diff --exit-code frontend/js/guardian-rules.js
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install (no lockfile yet; the first successful run should be followed by committing package-lock.json)
+        run: npm install
+      - name: Compile
+        run: npx hardhat compile
+      - name: Test token contract
+        run: npx hardhat test

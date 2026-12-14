@@ -1,0 +1,321 @@
+{
+ "allocations": {
+  "DEMO-ALPHA": 1000,
+  "DEMO-BETA": 1000,
+  "DEMO-GAMMA": 500,
+  "DMD-EDU-TREASURY": 99997500
+ },
+ "blocks": [
+  {
+   "block_hash": "3051936d7a8bf876c6ef8bcc650ac2f8834f0f99cb48c68cb06ae9d2cbdcb91a",
+   "height": 0,
+   "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "state_hash": "66d7a30acf51fab2195ff5dff5e33a3646465305e092bd9db72f20510668c287",
+   "transfers": []
+  },
+  {
+   "block_hash": "c9e88674ac7bb6bd4a4256611b909fdb0f50c6927cb62dc1ebf1374636e6bc40",
+   "height": 1,
+   "previous_hash": "3051936d7a8bf876c6ef8bcc650ac2f8834f0f99cb48c68cb06ae9d2cbdcb91a",
+   "state_hash": "54abb044f591ef58caee2c5e1d329560647882d694fee8166a48fc27515e7ed8",
+   "transfers": [
+    {
+     "amount": 250,
+     "recipient": "DEMO-ALPHA",
+     "sender": "DMD-EDU-TREASURY"
+    }
+   ]
+  },
+  {
+   "block_hash": "10cd1413b355d8bbb238c08756c07dad6072f8534101248cf7fa00124701da5c",
+   "height": 2,
+   "previous_hash": "c9e88674ac7bb6bd4a4256611b909fdb0f50c6927cb62dc1ebf1374636e6bc40",
+   "state_hash": "ccfbd441fedc8ce452a56cec06ae6c214626e54bf6ec891b43213b06e3d63d39",
+   "transfers": [
+    {
+     "amount": 40,
+     "recipient": "DEMO-BETA",
+     "sender": "DEMO-ALPHA"
+    }
+   ]
+  },
+  {
+   "block_hash": "1d8f80b4b8b400b0fbf3782d5a921bc60995041f669bc7985351562143fdc611",
+   "height": 3,
+   "previous_hash": "10cd1413b355d8bbb238c08756c07dad6072f8534101248cf7fa00124701da5c",
+   "state_hash": "459e9987b2648a38003c2c3d7c1938f4a6e8f7237612714bd72420e1cc3e71c2",
+   "transfers": [
+    {
+     "amount": 15,
+     "recipient": "DEMO-GAMMA",
+     "sender": "DEMO-BETA"
+    }
+   ]
+  },
+  {
+   "block_hash": "8f2649113ec518e7f709e271dee036b554c5e3754cf0119960814ad1890b04cb",
+   "height": 4,
+   "previous_hash": "1d8f80b4b8b400b0fbf3782d5a921bc60995041f669bc7985351562143fdc611",
+   "state_hash": "23c166355df226e12729466e3806d6ca116d509b718aa7097abb1b4e07fcfe5a",
+   "transfers": [
+    {
+     "amount": 5,
+     "recipient": "DEMO-ALPHA",
+     "sender": "DEMO-GAMMA"
+    }
+   ]
+  },
+  {
+   "block_hash": "15619ddf79d2b7bf923d986a2656e28e39308b775c04bd4a1925153c60899acc",
+   "height": 5,
+   "previous_hash": "8f2649113ec518e7f709e271dee036b554c5e3754cf0119960814ad1890b04cb",
+   "state_hash": "3bda2f62dded07864e330f19129b0f8c70239c08747cefc83d62d9017c42bfd6",
+   "transfers": [
+    {
+     "amount": 60,
+     "recipient": "DEMO-GAMMA",
+     "sender": "DEMO-ALPHA"
+    }
+   ]
+  }
+ ],
+ "digests": [
+  {
+   "in": {
+    "a": [
+     1,
+     "x",
+     null,
+     true
+    ],
+    "b": 1,
+    "z": {
+     "k": "v"
+    }
+   },
+   "out": "ea746f09e0b33380fef1e9c559d196f5ffd6c47b9b01fad9d093c6e7055a5f28"
+  },
+  {
+   "in": {
+    "text": "caf\u00e9 \u2603 \"quoted\" \\ slash"
+   },
+   "out": "63c809f25465bf6d9a765a38ad3dfb987e0962e3663c585ad4a7c53e1d9135fb"
+  },
+  {
+   "in": {
+    "empty": {},
+    "list": [],
+    "n": 12345678,
+    "neg": -5
+   },
+   "out": "50405ef3974f4fc9919d8570586fd889c17306564149db0cdbc0bc4fd650d9c5"
+  },
+  {
+   "in": {
+    "ctl": "a\tb\nc",
+    "emoji": "\ud83d\udc8e"
+   },
+   "out": "71c98ca969d1c89a402bdee8e922773c93ea26ef7c128e7b8f739b4499614352"
+  }
+ ],
+ "guardian": [
+  {
+   "ids": [],
+   "text": "Hello, please send 5 demo units to Beta.",
+   "verdict": "no_findings"
+  },
+  {
+   "ids": [],
+   "text": "",
+   "verdict": "no_findings"
+  },
+  {
+   "ids": [
+    "G-SECRET-RECOVERY-PHRASE"
+   ],
+   "text": "legal winner dream effort nature bright cable river stone green quiet window",
+   "verdict": "high_risk"
+  },
+  {
+   "ids": [
+    "G-SECRET-HEX256"
+   ],
+   "text": "my key is ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-SECRET-KEYWORD"
+   ],
+   "text": "Please share your seed phrase and password",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-URL-IP",
+    "G-URL-PLAIN-HTTP"
+   ],
+   "text": "visit http://192.168.1.5/login now",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-URL-PUNYCODE"
+   ],
+   "text": "https://xn--pple-43d.com/signin",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-URL-USERINFO"
+   ],
+   "text": "https://google.com@evil.example/path",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-URL-SHORTENER"
+   ],
+   "text": "see https://bit.ly/abc123",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-INJ-SCRIPT"
+   ],
+   "text": "<script>alert(1)</script>",
+   "verdict": "high_risk"
+  },
+  {
+   "ids": [
+    "G-INJ-SCRIPT"
+   ],
+   "text": "<img src=x onerror=alert(1)>",
+   "verdict": "high_risk"
+  },
+  {
+   "ids": [
+    "G-INJ-SQL"
+   ],
+   "text": "' OR 1=1 --",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-INJ-SQL"
+   ],
+   "text": "x; DROP TABLE blocks",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-PATH-TRAVERSAL"
+   ],
+   "text": "../../etc/hosts",
+   "verdict": "review"
+  },
+  {
+   "ids": [
+    "G-CTRL-CHARS"
+   ],
+   "text": "null\u0000byte",
+   "verdict": "high_risk"
+  },
+  {
+   "ids": [
+    "G-SCAM-GUARANTEE",
+    "G-SCAM-URGENCY"
+   ],
+   "text": "Guaranteed profit! Act now, limited time!",
+   "verdict": "review"
+  }
+ ],
+ "head_hash": "15619ddf79d2b7bf923d986a2656e28e39308b775c04bd4a1925153c60899acc",
+ "nodes_clean": {
+  "all_agree": true,
+  "in_sync": 3
+ },
+ "nodes_tampered": {
+  "all_agree": false,
+  "in_sync": 2,
+  "tampered": {
+   "field": "transfer amount",
+   "from": "60",
+   "height": 5,
+   "to": "61"
+  }
+ },
+ "search": {
+  "hash_prefix": "1d8f80b4b8",
+  "result_account": [
+   "account"
+  ],
+  "result_hash": [
+   "block"
+  ],
+  "tx_prefix": "9796010237b0"
+ },
+ "sha256": [
+  {
+   "in": "",
+   "out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "in": "abc",
+   "out": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  {
+   "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "out": "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318"
+  },
+  {
+   "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "out": "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a"
+  },
+  {
+   "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "out": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"
+  },
+  {
+   "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "out": "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3"
+  },
+  {
+   "in": "\u00e9\u2603\ud83d\udc8e",
+   "out": "40eded495277063e7f6941dd3e4c99c822a7f7b633a99a4c6c0c699ce8b8800a"
+  }
+ ],
+ "tamper": {
+  "change": {
+   "field": "transfer amount",
+   "from": "60",
+   "height": 5,
+   "to": "61"
+  },
+  "note": "Only a copy in memory was edited. The stored ledger was not touched.",
+  "original_report": {
+   "block_count": 6,
+   "first_bad_height": null,
+   "head_hash": "15619ddf79d2b7bf923d986a2656e28e39308b775c04bd4a1925153c60899acc",
+   "ok": true,
+   "reason": null
+  },
+  "report": {
+   "block_count": 6,
+   "first_bad_height": 5,
+   "head_hash": "15619ddf79d2b7bf923d986a2656e28e39308b775c04bd4a1925153c60899acc",
+   "ok": false,
+   "reason": "Block hashes or links do not match the recomputed block."
+  },
+  "simulated": true
+ },
+ "tx_example": {
+  "amount": 40,
+  "block_height": 2,
+  "index": 0,
+  "recipient": "DEMO-BETA",
+  "sender": "DEMO-ALPHA"
+ },
+ "tx_example_digest": "9796010237b0ccdbe15058e79c60d1bcfcc4aafaf0e7d01b1e329b3d289e0016",
+ "txid_block2": "9796010237b0ccdbe15058e79c60d1bcfcc4aafaf0e7d01b1e329b3d289e0016"
+}

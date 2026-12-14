@@ -1,0 +1,16 @@
+{
+  "name": "dmd-test-token",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Educational test token for Base Sepolia. Not audited. No value.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.2",
+    "hardhat": "^2.22.0"
+  }
+}
