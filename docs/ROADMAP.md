@@ -30,7 +30,7 @@ Everything is **testnet and educational**. No module handles real funds.
 
 ## Token contract (testnet)
 
-`chain/contracts/DMDTestToken.sol`: a fixed supply of 100,000,000 tokens named "DMD Test Token" (symbol `tDMD`) for **Base Sepolia only**. **Written, not run.** See `docs/TESTNET_GUIDE.md`.
+`chain/contracts/DMDTestToken.sol`: a fixed supply of 100,000,000 tokens named "DMD Test Token" (symbol `tDMD`) for **Base Sepolia only**. **Compiled and 8 tests passing on GitHub Actions (run 49237948648). Not audited, not deployed.** See `docs/TESTNET_GUIDE.md`.
 
 ## Order of work
 
