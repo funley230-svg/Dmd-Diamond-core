@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 from server import MdimerApp, create_server  # noqa: E402
 
-ROUTES = ["overview", "wallet", "explorer", "guardian", "activity", "network", "learn", "developer"]
+ROUTES = ["overview", "wallet", "explorer", "guardian", "activity", "network", "learn", "developer", "testnet"]
 SIZES = {"phone-360": (360, 740), "phone-390": (390, 844), "tablet-768": (768, 1024), "laptop-1280": (1280, 800), "wide-1600": (1600, 900)}
 results: list[tuple[str, bool, str]] = []
 
@@ -315,6 +315,68 @@ def keyboard_check(browser, base, mode):
     ctx.close()
 
 
+ACCT = "0x" + "12" * 20
+TOKEN = "0x" + "ab" * 20
+
+
+def _w(hexstr):
+    return hexstr.replace("0x", "").rjust(64, "0")
+
+
+def _str(text):
+    return "0x" + _w("20") + _w(format(len(text), "x")) + text.encode().hex().ljust(64, "0")
+
+
+def run_testnet(browser, base, mode):
+    """Read-only wallet and transaction explainer, using a fake wallet that records every request it receives."""
+    answers = {"0x06fdde03": _str("DMD Test Token"), "0x95d89b41": _str("tDMD"), "0x313ce567": "0x" + _w("12"),
+               "0x18160ddd": "0x" + _w(format(100000000 * 10**18, "x"))}
+    mock = """(() => { const answers = %s; window.__calls = [];
+      window.ethereum = { request: async ({ method, params }) => { window.__calls.push(method);
+        if (method === 'eth_requestAccounts') return ['%s'];
+        if (method === 'eth_chainId') return '0x14a34';
+        if (method === 'eth_call') { const d = params[0].data; return d.startsWith('0x70a08231') ? '0x%s' : answers[d]; }
+        throw new Error('not allowed in this test: ' + method); } }; })();""" % (json.dumps(answers), ACCT, _w("3e8"))
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    ctx.add_init_script(mock)
+    page = ctx.new_page()
+    watch = Watch(page, mode + "-testnet")
+    goto(page, base, "testnet")
+    page.get_by_role("button", name="Connect wallet (read-only)").click()
+    page.wait_for_selector("#acct", timeout=6000)
+    check(f"[{mode}] testnet: connect shows the account and Base Sepolia", page.inner_text("#acct") == ACCT and "Base Sepolia" in page.inner_text("#walletStatus"))
+    page.fill("#tokenAddr", TOKEN)
+    page.get_by_role("button", name="Read token").click()
+    page.wait_for_selector("#tokName", timeout=6000)
+    check(f"[{mode}] testnet: token name, supply and balance are read", "DMD Test Token (tDMD)" in page.inner_text("#tokName") and page.inner_text("#tokSupply") == "100,000,000" and page.inner_text("#tokBal") == "0.000000000000001")
+    page.fill("#tokenAddr", "0x12")
+    page.get_by_role("button", name="Read token").click()
+    page.wait_for_selector("#tokenErr", timeout=6000)
+    check(f"[{mode}] testnet: bad token address gives a clear error", "valid contract address" in page.inner_text("#tokenErr"))
+    calls = page.evaluate("window.__calls")
+    check(f"[{mode}] testnet: the wallet only ever received read-only requests", set(calls) <= {"eth_requestAccounts", "eth_chainId", "eth_call"} and "eth_call" in calls, str(sorted(set(calls))))
+    # explainer: unlimited approval
+    page.fill("#txTo", TOKEN)
+    page.fill("#txData", "0x095ea7b3" + _w("12" * 20) + "f" * 64)
+    page.get_by_role("button", name="Explain this transaction").click()
+    page.wait_for_selector("#explainTitle", timeout=6000)
+    check(f"[{mode}] testnet: unlimited approval is flagged as high risk", "High risk" in page.inner_text("#explainOut") and "ALL of your tokens" in page.inner_text("#explainPlain"))
+    page.fill("#txChain", "8453")
+    page.get_by_role("button", name="Explain this transaction").click()
+    page.wait_for_selector("#explainWarn", timeout=6000)
+    check(f"[{mode}] testnet: mainnet is warned about", "MAINNET" in page.inner_text("#explainWarn"))
+    check(f"[{mode}] testnet: no overflow on a phone", not overflow(page))
+    check(f"[{mode}] testnet: no console errors", not [p for p in watch.problems if "Failed to load resource" not in p], "; ".join(watch.problems[:3]))
+    ctx.close()
+    # no wallet installed: helpful message, no crash
+    ctx = browser.new_context(); page = ctx.new_page()
+    goto(page, base, "testnet")
+    page.get_by_role("button", name="Connect wallet (read-only)").click()
+    page.wait_for_selector("#walletErr", timeout=6000)
+    check(f"[{mode}] testnet: without a wallet the page explains what to do", "No browser wallet" in page.inner_text("#walletErr"))
+    ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", default=None)
@@ -334,6 +396,7 @@ def main():
         base = f"http://localhost:{port}/"
         run_responsive(browser, base, shots, "server")
         keyboard_check(browser, base, "server")
+        run_testnet(browser, base, "server")
         # CSP is enforced by the server: a page-level inline script must be blocked.
         ctx = browser.new_context(); page = ctx.new_page(); goto(page, base, "overview")
         blocked = page.evaluate("""() => { try { const s = document.createElement('script'); s.textContent = 'window.__inline = 1'; document.body.appendChild(s); } catch (e) {} return window.__inline === undefined; }""")
@@ -354,6 +417,7 @@ def main():
         file_base = (ROOT / "frontend" / "index.html").as_uri()
         run_responsive(browser, file_base, shots, "browser")
         keyboard_check(browser, file_base, "browser")
+        run_testnet(browser, file_base, "browser")
         problems = run_flows(browser, file_base, shots, "browser")
         check("[browser] whole session: no unexpected console problems", not problems, "; ".join(problems[:3]))
         browser.close()

@@ -27,12 +27,13 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 | Activity | Tamper-evident event log with filters and search |
 | Learn | Short lessons in English and Urdu with a live hash demo |
 | Developer Hub | API reference and read-only calls you can try |
+| Testnet wallet | Read-only wallet connection, read a test token, explain a transaction with warnings |
 | Network | Block anatomy, agreement concepts, health from real tests, simulated nodes |
 
 ## Roadmap and testnet
 
 - `docs/ROADMAP.md` lists all 15 modules with honest statuses. Several (Pay, Merchant, Community, AI Assistant) are concepts only.
-- `chain/` holds a test token for Base Sepolia. It compiles and its 8 tests pass on GitHub Actions (run 49237948648). It is not audited and not deployed. See `docs/TESTNET_GUIDE.md`.
+- `chain/` holds a test token for Base Sepolia. It has not been compiled or run yet. See `docs/TESTNET_GUIDE.md`.
 - `docs/MAINNET_READINESS.md`: not ready. `docs/AI_POLICY.md`: AI never moves funds or touches keys.
 
 ## Honest status
@@ -46,8 +47,8 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 
 ```
 python3 -m unittest discover -s tests        # 76 backend tests
-node --test tests/js/engine.test.js          # 19 browser-engine tests (must match Python hashes)
-python3 tests/e2e/browser_qa.py              # 170 real-browser checks (needs Playwright + Chromium)
+node --test tests/js/engine.test.js tests/js/chain.test.js   # 30 JavaScript tests (19 engine, 11 wallet/explainer)
+python3 tests/e2e/browser_qa.py              # 192 real-browser checks (needs Playwright + Chromium)
 ```
 
 ## Folder map

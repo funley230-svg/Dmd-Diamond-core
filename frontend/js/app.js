@@ -11,9 +11,10 @@
     { id: 'activity', label: 'Activity', icon: 'activity' },
     { id: 'network', label: 'Network', icon: 'network' },
     { id: 'learn', label: 'Learn', icon: 'learn', secondary: true },
-    { id: 'developer', label: 'Developer Hub', icon: 'code', secondary: true }
+    { id: 'developer', label: 'Developer Hub', icon: 'code', secondary: true },
+    { id: 'testnet', label: 'Testnet wallet', icon: 'wallet', secondary: true }
   ];
-  var TITLES = { overview: 'Overview', wallet: 'Wallet', explorer: 'Explorer', guardian: 'AI Guardian', activity: 'Activity', network: 'Network', learn: 'Learn', developer: 'Developer Hub' };
+  var TITLES = { overview: 'Overview', wallet: 'Wallet', explorer: 'Explorer', guardian: 'AI Guardian', activity: 'Activity', network: 'Network', learn: 'Learn', developer: 'Developer Hub', testnet: 'Testnet wallet' };
 
   var api = null, current = null, token = 0;
   var viewEl = document.getElementById('view');

@@ -15,11 +15,11 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"
       - name: Backend tests (warnings as errors)
         run: python -W error::ResourceWarning -m unittest discover -s tests
       - name: Browser engine tests
-        run: node --test tests/js/engine.test.js
+        run: node --test tests/js/engine.test.js tests/js/chain.test.js
       - name: Generated files are up to date
         run: |
           python tools/build_rules.py
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"
       - name: Install (no lockfile yet; the first successful run should be followed by committing package-lock.json)
         run: npm install
       - name: Compile

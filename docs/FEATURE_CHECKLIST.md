@@ -19,7 +19,7 @@ Status words: **Tested** means an automated test exercises it. **Implemented** m
 | Browser-only mode | Tested | `file://` browser run, Python-JS hash match |
 | Learn (English and Urdu) with live hash demo | Tested | Browser flow: known SHA-256, right-to-left Urdu, remembered choice |
 | Developer Hub (API reference, read-only Try it) | Tested | Browser flow in both modes |
-| ERC-20 test token contract for Base Sepolia (`chain/`) | Tested (CI, 8 tests) | Source and Hardhat tests written; needs a free GitHub Actions run |
+| ERC-20 test token contract for Base Sepolia (`chain/`) | Implemented (not compiled, not run) | Source and Hardhat tests written; needs a free GitHub Actions run |
 | Mainnet launch readiness | Implemented (report) | `docs/MAINNET_READINESS.md`: verdict NOT READY |
 | Installable app and offline cache | Implemented | Manifest and service worker; the worker registration is tested. Install prompt not tested on a phone |
 | Documentation | Implemented | README, architecture, limitations, Android guide, this list |

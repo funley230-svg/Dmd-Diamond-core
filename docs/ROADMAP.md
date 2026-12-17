@@ -13,7 +13,7 @@ Everything is **testnet and educational**. No module handles real funds.
 | # | Module | Status | What exists today | What it would take to go further |
 |---|---|---|---|---|
 | 1 | AI Assistant | Demo concept | Guardian and Learn explain ideas with fixed, readable text. No language model is connected | A hosted language model costs money per use. Free option: ship the written lessons, add a small local FAQ search |
-| 2 | Smart Wallet | Demo concept | Demo accounts, balances, transfers and history (tested). No keys, no wallet connection | Connect a user-owned testnet wallet in the browser. Needs a tested wallet-connect step; the app must never see a private key |
+| 2 | Smart Wallet | Tested (read-only, fake wallet) | Demo accounts and transfers (tested), plus a read-only testnet wallet page: connect, read a token, explain a transaction. It cannot sign or send. Tested only against a fake wallet | Try it with a real wallet on Base Sepolia; add sending only with a reviewed, tested confirmation step the user signs themselves |
 | 3 | Pay | Demo concept | Demo transfer between demo accounts only | Real payments are regulated. Not for a minor to build or run |
 | 4 | Explorer | Tested | Blocks, hashes, search, verify, tamper demo for the local ledger | Reading Base Sepolia needs a block-explorer link (free) and a read-only RPC (free tier) |
 | 5 | Security Center | Tested (rules) | AI Guardian: self-checks and text inspector (phishing patterns, secrets, injection, scam wording) | Token and contract warnings need real chain data and a reviewed rule set |
@@ -30,7 +30,7 @@ Everything is **testnet and educational**. No module handles real funds.
 
 ## Token contract (testnet)
 
-`chain/contracts/DMDTestToken.sol`: a fixed supply of 100,000,000 tokens named "DMD Test Token" (symbol `tDMD`) for **Base Sepolia only**. **Compiled and 8 tests passing on GitHub Actions (run 49237948648). Not audited, not deployed.** See `docs/TESTNET_GUIDE.md`.
+`chain/contracts/DMDTestToken.sol`: a fixed supply of 100,000,000 tokens named "DMD Test Token" (symbol `tDMD`) for **Base Sepolia only**. **Written, not run.** See `docs/TESTNET_GUIDE.md`.
 
 ## Order of work
 

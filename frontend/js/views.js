@@ -154,7 +154,8 @@
               ['#/guardian', 'AI Guardian', 'Defensive checks and a text inspector. Readable rules, no magic.'],
               ['#/network', 'Network information', 'Block structure, agreement concepts and a node simulation.'],
               ['#/learn', 'Learn', 'Short lessons in English and Urdu, with a live hash demo.'],
-              ['#/developer', 'Developer Hub', 'The API, with read-only calls you can try.']
+              ['#/developer', 'Developer Hub', 'The API, with read-only calls you can try.'],
+              ['#/testnet', 'Testnet wallet', 'Read-only wallet connection and a plain-language transaction explainer.']
             ].map(function (x) {
               return h('li', null, h('a', { class: 'row cols', href: x[0] }, h('div', { class: 'row-main' }, h('span', { class: 'row-title', text: x[1] }), h('span', { class: 'row-sub', text: x[2] })), ui.icon('chev')));
             })))),
@@ -668,5 +669,70 @@
       h('p', { class: 'muted small section', text: 'There is no SDK package, API key or hosted service. A contract ABI page will be added only after the token contract has been compiled and tested.' })));
   }
 
-  DMD.views = { overview: overview, wallet: wallet, explorer: explorer, guardian: guardian, activity: activity, network: network, learn: learn, developer: developer };
+
+  /* ======================= TESTNET WALLET (read-only) AND TRANSACTION EXPLAINER ======================= */
+  function testnet(ctx) {
+    var C = DMD.chain, wallet = new C.ReadOnlyWallet(root.ethereum);
+    var status = h('div', { 'aria-live': 'polite', id: 'walletStatus' }, h('p', { class: 'muted', text: 'Not connected. Connecting only shares your public address and network. It never allows spending.' }));
+    var tokenOut = h('div', { 'aria-live': 'polite', id: 'tokenOut' });
+    var tokenInput = h('input', { type: 'text', id: 'tokenAddr', placeholder: '0x… (your deployed test token)', autocomplete: 'off', spellcheck: 'false', maxlength: '42' });
+    var connectBtn = h('button', { class: 'btn primary', type: 'button', id: 'connectBtn', text: 'Connect wallet (read-only)' });
+    var readBtn = h('button', { class: 'btn', type: 'button', id: 'readBtn', text: 'Read token' });
+
+    connectBtn.addEventListener('click', function () {
+      ui.busy(connectBtn, function () {
+        return wallet.connect().then(function (s) {
+          var good = s.chainId === C.BASE_SEPOLIA;
+          status.replaceChildren(
+            h('div', { class: 'kv' }, h('span', { class: 'k', text: 'Account' }), h('code', { class: 'hash', id: 'acct', text: s.account })),
+            h('div', { class: 'kv' }, h('span', { class: 'k', text: 'Network' }), h('span', null, ui.badge(good ? 'Base Sepolia (practice network)' : 'Network ' + s.chainId, good ? 'ok' : 'warn'))),
+            good ? null : h('p', { class: 'error-text', role: 'alert', text: 'Switch your wallet to Base Sepolia (84532) before reading a test token. This app is for the practice network only.' }));
+        }).catch(function (e) { status.replaceChildren(h('p', { class: 'error-text', role: 'alert', id: 'walletErr', text: ui.errorMessage(e) })); });
+      });
+    });
+    readBtn.addEventListener('click', function () {
+      ui.busy(readBtn, function () {
+        return wallet.readToken(tokenInput.value.trim(), wallet.account).then(function (t) {
+          tokenOut.replaceChildren(
+            h('div', { class: 'kv' }, h('span', { class: 'k', text: 'Name and symbol' }), h('span', { id: 'tokName', text: t.name + ' (' + t.symbol + ')' })),
+            h('div', { class: 'kv' }, h('span', { class: 'k', text: 'Total supply' }), h('span', { id: 'tokSupply', text: t.totalSupplyText })),
+            t.balanceText === null ? null : h('div', { class: 'kv' }, h('span', { class: 'k', text: 'Your balance' }), h('span', { id: 'tokBal', text: t.balanceText })),
+            h('p', { class: 'muted small', text: 'Read straight from the contract. Check the address on a block explorer before trusting it.' }));
+        }).catch(function (e) { tokenOut.replaceChildren(h('p', { class: 'error-text', role: 'alert', id: 'tokenErr', text: ui.errorMessage(e) })); });
+      });
+    });
+
+    /* ---- explainer ---- */
+    var chainIn = h('input', { type: 'text', id: 'txChain', value: '84532', inputmode: 'numeric', autocomplete: 'off' });
+    var toIn = h('input', { type: 'text', id: 'txTo', placeholder: '0x… contract or person', autocomplete: 'off', spellcheck: 'false', maxlength: '42' });
+    var valueIn = h('input', { type: 'text', id: 'txValue', value: '0', inputmode: 'numeric', autocomplete: 'off' });
+    var dataIn = h('textarea', { id: 'txData', rows: '4', placeholder: '0x095ea7b3…', spellcheck: 'false', maxlength: '4000' });
+    var explainOut = h('div', { id: 'explainOut', 'aria-live': 'polite' });
+    var explainBtn = h('button', { class: 'btn primary', type: 'button', id: 'explainBtn', text: 'Explain this transaction' });
+    explainBtn.addEventListener('click', function () {
+      var r = C.explain({ chainId: chainIn.value.trim(), to: toIn.value, value: valueIn.value, data: dataIn.value });
+      var badge = r.risk === 'high' ? ui.badge('High risk', 'fail') : r.risk === 'caution' ? ui.badge('Be careful', 'warn') : ui.badge('No known risk found', 'ok');
+      explainOut.replaceChildren(h('div', { class: 'panel' + (r.risk === 'high' ? ' bad' : ''), role: r.risk === 'high' ? 'alert' : null },
+        h('div', { class: 'cluster' }, h('h3', { id: 'explainTitle', text: r.title }), badge),
+        h('p', { id: 'explainPlain', text: r.plain }),
+        r.details.length ? h('ul', { class: 'plain-list' }, r.details.map(function (d) { return h('li', { text: d }); })) : null,
+        r.warnings.length ? h('div', { id: 'explainWarn' }, r.warnings.map(function (w) { return h('p', { class: w.level === 'high' ? 'error-text' : 'muted', text: (w.level === 'high' ? 'Warning: ' : 'Note: ') + w.text }); })) : null,
+        h('p', { class: 'muted small', text: 'These are readable rules, not AI, and they cannot catch every trick. This app never sends the transaction.' })));
+    });
+
+    return Promise.resolve(h('div', null,
+      pageHead('Testnet wallet', 'Connect your own wallet to read information from the practice network. Nothing here can spend, sign or send.'),
+      h('div', { class: 'panel quiet' }, h('p', { text: 'This page never asks for a private key or recovery phrase, and it never asks your wallet to sign or send anything. Those requests are blocked in the code and covered by tests. Use a test wallet that holds no real money.' })),
+      section('Connect', 'Uses your browser wallet (an extension or a wallet browser).', h('div', { class: 'cluster' }, connectBtn), status),
+      section('Read a test token', 'Paste the address of a token you deployed on Base Sepolia. The app reads its name, supply and your balance.',
+        h('div', { class: 'field' }, h('label', { for: 'tokenAddr', text: 'Token contract address' }), tokenInput), h('div', { class: 'cluster' }, readBtn), tokenOut),
+      section('Explain a transaction', 'Paste what a site or app asks you to approve and get a plain-language reading and warnings, before you touch your wallet.',
+        h('div', { class: 'field' }, h('label', { for: 'txChain', text: 'Network number (Base Sepolia is 84532)' }), chainIn),
+        h('div', { class: 'field' }, h('label', { for: 'txTo', text: 'To address' }), toIn),
+        h('div', { class: 'field' }, h('label', { for: 'txValue', text: 'Value in wei (usually 0)' }), valueIn),
+        h('div', { class: 'field' }, h('label', { for: 'txData', text: 'Data' }), dataIn),
+        h('div', { class: 'cluster' }, explainBtn), explainOut)));
+  }
+
+  DMD.views = { overview: overview, wallet: wallet, explorer: explorer, guardian: guardian, activity: activity, network: network, learn: learn, developer: developer, testnet: testnet };
 })(typeof window !== 'undefined' ? window : globalThis);

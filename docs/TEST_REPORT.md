@@ -7,8 +7,8 @@ Run on 2026-12-12 in the build environment (Linux, Python 3.13, Node 22, Chromiu
 | Suite | Command | Result |
 |---|---|---|
 | Backend unit and API tests | `python3 -m unittest discover -s tests` | **76 passed**, 0 failed, with `ResourceWarning` treated as an error (no leaked database connections) |
-| Browser-engine tests | `node --test tests/js/engine.test.js` | **19 passed**, 0 failed |
-| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **170 passed**, 0 failed |
+| JavaScript tests | `node --test tests/js/engine.test.js tests/js/chain.test.js` | **30 passed**, 0 failed (19 engine, 11 wallet and explainer) |
+| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **192 passed**, 0 failed |
 
 ## What the backend tests cover
 
@@ -53,5 +53,11 @@ A physical Android phone, Safari, Firefox, a screen reader, load or stress, and 
 ## Added later: Learn, Developer Hub and the token contract
 
 - **Learn (English and Urdu) and Developer Hub**: covered by the real-browser run above, in both server mode and `file://` mode. Checks include the known SHA-256 of "abc", the right-to-left Urdu switch, that the choice is remembered after a reload, and a read-only API call that returns the fixed supply.
-- **Solidity contract (`chain/`)**: **compiled and tested on GitHub Actions.** GitHub Actions run 49237948648 (2026-12-14, Node 22): the contract compiled and all 8 tests passed (8 passing). Not audited, not deployed. The first two CI attempts failed on dependency installation (a native Hardhat library, then a peer-dependency conflict from a version pin I tried); the fix was Node 22 with the original version range.
+- **Solidity contract (`chain/`)**: **written, never compiled and never run.** This environment has no Solidity compiler and no network access. The Hardhat tests in `chain/test/` have not been executed. Run them for free with GitHub Actions (`.github/workflows/contracts.yml`) or on your own computer before trusting anything about the contract.
 - **Not tested**: a physical Android phone, Safari, Firefox, a screen reader, any independent security review.
+
+## Testnet wallet page (read-only)
+
+- Tested with a **fake wallet** that records every request. A real wallet extension (MetaMask, Coinbase Wallet and so on) has **not** been tried, and neither has a real Base Sepolia read.
+- Proven by tests: the wallet wrapper only allows `eth_requestAccounts`, `eth_accounts`, `eth_chainId` and `eth_call`; signing and sending methods are blocked and never reach the wallet. The browser run asserts the fake wallet saw only read requests.
+- The transaction explainer is rules, not AI. It understands transfer, approve (including unlimited and cancel), transferFrom, setApprovalForAll and plain coin sends, and it warns about mainnet, other networks and the zero address. Anything else is shown as "unknown" with a caution.

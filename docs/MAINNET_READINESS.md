@@ -11,7 +11,7 @@ This is a separate, honest assessment. It lists what is missing, not what would 
 | Adult responsibility | Missing | The owner is under 18. Issuing a token, holding keys or touching real value needs an accountable adult |
 | Legal and regulatory review | Not done | Token issuance, promotion, merchant payments and any exchange activity are regulated and vary by country |
 | Independent security audit | Not done | Not affordable at zero budget. A self-written or AI-written contract is not audited |
-| Contract compiled and tested | Done for the test token | Compiled; 8 tests passing on GitHub Actions run 49237948648. This is not an audit |
+| Contract compiled and tested | Not done | The contract has never been compiled here. CI tests have not run |
 | Testnet soak | Not done | Nothing has been deployed to Base Sepolia or used by testers |
 | Key and treasury management | Not designed | No multi-signature, no recovery plan, no separation of duties |
 | Token economics | Draft only | Allocations in the blueprint are a research draft, not reviewed, and not backed by anything |
