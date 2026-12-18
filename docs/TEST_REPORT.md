@@ -7,8 +7,8 @@ Run on 2026-12-12 in the build environment (Linux, Python 3.13, Node 22, Chromiu
 | Suite | Command | Result |
 |---|---|---|
 | Backend unit and API tests | `python3 -m unittest discover -s tests` | **76 passed**, 0 failed, with `ResourceWarning` treated as an error (no leaked database connections) |
-| JavaScript tests | `node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js` | **43 passed**, 0 failed (19 engine, 11 wallet and explainer, 13 market) |
-| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **218 passed**, 0 failed |
+| JavaScript tests | `node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js` | **46 passed**, 0 failed (19 engine, 11 wallet and explainer, 16 market) |
+| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **222 passed**, 0 failed |
 
 ## What the backend tests cover
 
@@ -64,6 +64,6 @@ A physical Android phone, Safari, Firefox, a screen reader, load or stress, and 
 
 ## Market Lab (education and paper trading)
 
-- **What was tested**: indicator maths on known inputs (EMA of a constant, RSI of rising and falling series, ATR, VWAP), candle patterns on hand-made candles, swing structure on a hand-made uptrend, candle resampling, paper-trade outcomes (target, stop, both in one candle, still open, fees), input errors, determinism of the synthetic sample, and the browser flow in both modes.
+- **What was tested**: indicator maths on known inputs (EMA of a constant, RSI of rising and falling series, ATR, VWAP), candle patterns on hand-made candles, breakout held/fakeout/too-recent classification, volatility level, swing structure on a hand-made uptrend, candle resampling, paper-trade outcomes (target, stop, both in one candle, still open, fees), input errors, determinism of the synthetic sample, and the browser flow in both modes.
 - **What was NOT tested**: accuracy against real market data. No live data source is connected, so there was no comparison with an exchange or a charting program. The indicator formulas follow the usual definitions (Wilder RSI and ATR, standard EMA and MACD 12/26/9), but small differences from other tools are possible.
 - **Honest limits**: the patterns and scenarios are readable rules, not predictions, and not advice. Synthetic data is always rated "Insufficient data". Leverage, futures, funding fees and order placement are deliberately not built.

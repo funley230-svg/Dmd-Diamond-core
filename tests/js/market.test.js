@@ -107,3 +107,30 @@ test('the module never mentions order placement or leverage APIs', () => {
   const src = require('node:fs').readFileSync(path.join(__dirname, '..', '..', 'frontend', 'js', 'market.js'), 'utf8');
   assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|apiKey|secret/i.test(src));
 });
+
+test('breakout held, fakeout and too-recent breakout are told apart', () => {
+  const flat = (n) => Array.from({ length: n }, () => C(99, 99.5, 98.5, 99));
+  const lv = [{ level: 100 }];
+  const held = M.breakouts(flat(5).concat([C(99, 101, 99, 101), C(101, 102, 100.5, 101.5), C(101.5, 102, 101, 101.8), C(101.8, 102.5, 101.2, 102)]), lv, 6);
+  assert.ok(held.some((x) => /held/.test(x.kind)));
+  const fake = M.breakouts(flat(5).concat([C(99, 101, 99, 101), C(101, 101.2, 98, 98.5), C(98.5, 99, 98, 98.8), C(98.8, 99, 98, 98.6)]), lv, 6);
+  assert.ok(fake.some((x) => /Fakeout \(up\)/.test(x.kind)));
+  const fresh = M.breakouts(flat(5).concat([C(99, 101, 99, 101)]), lv, 6);
+  assert.ok(fresh.some((x) => /Possible breakout/.test(x.kind)));
+  const down = M.breakouts(flat(5).concat([C(99, 99, 97, 97.5), C(97.5, 98, 97, 97.2), C(97.2, 97.8, 96.5, 97), C(97, 97.5, 96, 96.5)]).map((c) => c), [{ level: 98 }], 6);
+  assert.ok(down.some((x) => /down/.test(x.kind)));
+});
+
+test('volatility compares the latest ATR with the typical level', () => {
+  const calm = Array.from({ length: 40 }, () => C(100, 100.5, 99.5, 100));
+  const wild = calm.concat(Array.from({ length: 12 }, () => C(100, 104, 96, 100)));
+  assert.equal(M.volatility(calm).level, 'about normal');
+  assert.equal(M.volatility(wild).level, 'higher than usual');
+});
+
+test('report includes breakouts, volatility and an honest liquidation explanation', () => {
+  const r = M.report(M.syntheticCandles(300, 4), { source: 'synthetic', baseMinutes: 5 });
+  assert.ok(Array.isArray(r.breakouts));
+  assert.ok(r.volatility && r.volatility.atrPercent > 0);
+  assert.ok(r.risks.some((x) => /liquidat/i.test(x) && /does not model/.test(x)));
+});

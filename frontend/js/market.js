@@ -148,9 +148,33 @@
     }
     var all = cluster(pv.highs.concat(pv.lows));
     return {
+      all: all,
       support: all.filter(function (z) { return z.level < price; }).sort(function (a, b) { return b.level - a.level; }).slice(0, 3),
       resistance: all.filter(function (z) { return z.level > price; }).sort(function (a, b) { return a.level - b.level; }).slice(0, 3)
     };
+  }
+
+  /* ---------------- breakouts, fakeouts, volatility ---------------- */
+  function breakouts(candles, levels, lookback) {
+    var n = candles.length, start = Math.max(1, n - (lookback || 12)), out = [], i, j, L, lv, up, dn, back, after;
+    for (L = 0; L < levels.length; L++) {
+      lv = levels[L].level;
+      for (i = start; i < n; i++) {
+        up = candles[i - 1].c < lv && candles[i].c >= lv; dn = candles[i - 1].c > lv && candles[i].c <= lv;
+        if (!up && !dn) continue;
+        after = candles.slice(i + 1, i + 4); back = after.some(function (c) { return up ? c.c < lv : c.c > lv; });
+        if (back) out.push({ i: i, level: lv, kind: 'Fakeout (' + (up ? 'up' : 'down') + ')', note: 'Price closed ' + (up ? 'above' : 'below') + ' ' + lv.toFixed(2) + ' then closed back on the other side within 3 candles. The break did not hold.' });
+        else if (after.length >= 3) out.push({ i: i, level: lv, kind: 'Breakout (' + (up ? 'up' : 'down') + ') that held', note: 'Price closed ' + (up ? 'above' : 'below') + ' ' + lv.toFixed(2) + ' and stayed there for 3 candles. Holding so far does not mean it will keep holding.' });
+        else out.push({ i: i, level: lv, kind: 'Possible breakout (' + (up ? 'up' : 'down') + ')', note: 'Price just closed ' + (up ? 'above' : 'below') + ' ' + lv.toFixed(2) + '. It is too recent to know whether it will hold or fail.' });
+      }
+    }
+    return out.sort(function (a, b) { return a.i - b.i; }).slice(-6);
+  }
+  function volatility(candles) {
+    var a = atr(candles, 14), vals = a.filter(function (x) { return x !== null; }), now = last(a), price = candles[candles.length - 1].c;
+    if (!vals.length) return null;
+    var sorted = vals.slice().sort(function (x, y) { return x - y; }), med = sorted[Math.floor(sorted.length / 2)], ratio = now / med;
+    return { atr: now, atrPercent: now / price * 100, ratio: ratio, level: ratio > 1.3 ? 'higher than usual' : ratio < 0.7 ? 'lower than usual' : 'about normal' };
   }
 
   /* ---------------- multi-timeframe ---------------- */
@@ -212,7 +236,7 @@
     var closes = candles.map(function (c) { return c.c; }), price = closes[n - 1];
     var r = last(rsi(closes, 14)), m = macd(closes), mh = last(m.hist), ml = last(m.line), ms = last(m.signal);
     var e20 = last(ema(closes, 20)), e50 = last(ema(closes, 50)), e200 = last(ema(closes, 200)), a = last(atr(candles, 14)), vw = vwap(candles);
-    var st = structure(candles), zn = zones(candles, a), pat = patterns(candles, 30), mtf = multiTimeframe(candles, meta.baseMinutes || 5);
+    var st = structure(candles), zn = zones(candles, a), pat = patterns(candles, 30), brk = breakouts(candles, zn.all), vol = volatility(candles), mtf = multiTimeframe(candles, meta.baseMinutes || 5);
     var hasVol = candles[0].v !== null, volNow = null, volAvg = null;
     if (hasVol) { var vs = candles.map(function (c) { return c.v; }); volNow = vs[n - 1]; volAvg = vs.slice(-21, -1).reduce(function (s, x) { return s + x; }, 0) / Math.min(20, n - 1); }
     var bull = 0, bear = 0, signals = [];
@@ -244,12 +268,12 @@
       pair: meta.pair || 'UNSPECIFIED', source: meta.source, candles: n, price: price, lastTime: candles[n - 1].t,
       verified: false, dataStatus: meta.source === 'synthetic' ? 'DATA UNAVAILABLE: no verified market data source is connected. This analysis uses a synthetic sample. The price shown is not a market price.' : 'Data supplied by you. This app has not verified it against any exchange. The price below is the last close in your data, not a live price.',
       structure: st, patterns: pat, zones: zn, indicators: { rsi: r, macd: ml, macdSignal: ms, macdHist: mh, ema20: e20, ema50: e50, ema200: e200, atr: a, vwap: vw, volume: hasVol ? { latest: volNow, average20: volAvg } : null },
-      signals: signals, conflict: conflict, mtf: mtf, scenarios: scen, drawdown: maxDrawdown(closes), exercise: trade,
+      signals: signals, conflict: conflict, breakouts: brk, volatility: vol, mtf: mtf, scenarios: scen, drawdown: maxDrawdown(closes), exercise: trade,
       confidence: { level: level, score: score, notes: why, meaning: 'This rates how good the evidence is. It is not the chance of making a profit.' },
-      risks: ['Any pattern can fail; markets can move against every signal.', 'Real trading has fees, slippage and sudden gaps that this analysis does not model.', 'Leverage and futures can lose more than you put in. This tool does not model or recommend them.', 'Past candles do not predict the next candle.']
+      risks: ['Any pattern can fail; markets can move against every signal.', 'Real trading has fees, slippage and sudden gaps that this analysis does not model.', 'Leverage and liquidation: with borrowed money (leverage), a small move against a position can close it automatically and the whole deposit is lost. As a rough rule, at 10x a move of about 10% against you is enough, at 100x about 1%, and fees make it sooner. This tool does not model or recommend leveraged trades or futures.', 'Past candles do not predict the next candle.']
     };
   }
 
-  DMD.market = { parseCandles: parseCandles, syntheticCandles: syntheticCandles, ema: ema, rsi: rsi, macd: macd, atr: atr, vwap: vwap, patterns: patterns, structure: structure, zones: zones, resample: resample, multiTimeframe: multiTimeframe, paperTrade: paperTrade, maxDrawdown: maxDrawdown, report: report };
+  DMD.market = { parseCandles: parseCandles, syntheticCandles: syntheticCandles, ema: ema, rsi: rsi, macd: macd, atr: atr, vwap: vwap, patterns: patterns, structure: structure, zones: zones, resample: resample, multiTimeframe: multiTimeframe, paperTrade: paperTrade, maxDrawdown: maxDrawdown, breakouts: breakouts, volatility: volatility, report: report };
   if (typeof module !== 'undefined' && module.exports) module.exports = DMD.market;
 })(typeof window !== 'undefined' ? window : globalThis);

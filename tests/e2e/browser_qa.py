@@ -399,6 +399,8 @@ def run_market(browser, base, mode):
     check(f"[{mode}] market: the report has all 16 sections", page.locator(".rsec").count() == 16, str(page.locator(".rsec").count()))
     check(f"[{mode}] market: synthetic data is rated insufficient and confidence is not profit odds", "Insufficient data" in page.inner_text("#mkConfidence") and "not the chance" in page.inner_text(".rsec:nth-of-type(16)"))
     check(f"[{mode}] market: no guarantee or advice wording", not re.search(r"guaranteed profit|you should buy|you should sell", page.inner_text("#mkReport"), re.I))
+    check(f"[{mode}] market: volatility and liquidation risks are explained", "Volatility: ATR" in page.inner_text("#mkVol") and "liquidat" in page.inner_text("#mkReport").lower())
+    check(f"[{mode}] market: breakouts and fakeouts section is present", "Breakouts and fakeouts" in page.inner_text("#mkReport"))
     page.get_by_role("button", name="Run paper trade").click()
     page.wait_for_selector("#ptOutcome", timeout=6000)
     check(f"[{mode}] market: paper trade gives a simulated outcome", re.search(r"Stop loss hit|Take profit hit|open", page.inner_text("#ptOutcome")) is not None and "Nothing was sent anywhere" in page.inner_text("#ptOut"))

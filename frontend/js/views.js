@@ -763,7 +763,7 @@
         sec(1, 'Asset and trading pair', p(r.pair + ' (' + r.candles + ' candles)')),
         sec(2, 'Price and timestamp', p('Last close in the data: ' + num(r.price) + ' at ' + r.lastTime + '. ' + (r.source === 'synthetic' ? 'This is a synthetic number, not a market price.' : 'Not verified by this app.'))),
         sec(3, 'Market structure', p('Trend reading: ' + r.structure.trend + (r.structure.labels.length ? ' (recent swings: ' + r.structure.labels.join(', ') + ')' : ' (not enough swings yet)') + '.'), r.structure.events.length ? list(r.structure.events) : p('No break of structure or change of character on the last candle.', 'muted')),
-        sec(4, 'Candlestick analysis', r.patterns.length ? list(r.patterns.slice(-6).map(function (x) { return 'Candle ' + (x.i + 1) + ': ' + x.name + '. ' + x.note; })) : p('No named pattern in the last 30 candles. A pattern never tells you the next candle.', 'muted')),
+        sec(4, 'Candlestick analysis', r.patterns.length ? list(r.patterns.slice(-6).map(function (x) { return 'Candle ' + (x.i + 1) + ': ' + x.name + '. ' + x.note; })) : p('No named pattern in the last 30 candles. A pattern never tells you the next candle.', 'muted'), h('p', { class: 'muted', text: 'Breakouts and fakeouts at known price zones (last 12 candles):' }), r.breakouts.length ? list(r.breakouts.map(function (x) { return 'Candle ' + (x.i + 1) + ': ' + x.kind + '. ' + x.note; })) : p('None found.', 'muted')),
         sec(5, 'Support zones', zoneList(r.zones.support, 'No support zone found below the price.')),
         sec(6, 'Resistance zones', zoneList(r.zones.resistance, 'No resistance zone found above the price.')),
         sec(7, 'RSI and MACD', list(['RSI (14): ' + num(ind.rsi), 'MACD line ' + num(ind.macd) + ', signal ' + num(ind.macdSignal) + ', histogram ' + num(ind.macdHist)])),
@@ -773,7 +773,7 @@
         sec(11, 'Bullish scenario', scen('bull', r.scenarios.bullish)),
         sec(12, 'Bearish scenario', scen('bear', r.scenarios.bearish)),
         sec(13, 'Neutral scenario', scen('neutral', r.scenarios.neutral)),
-        sec(14, 'Main risks', list(r.risks.concat(['Largest fall from a peak in this data: ' + (r.drawdown * 100).toFixed(1) + '%.']))),
+        sec(14, 'Main risks', r.volatility ? h('p', { id: 'mkVol', text: 'Volatility: ATR is ' + num(r.volatility.atr) + ' (' + r.volatility.atrPercent.toFixed(2) + '% of price), ' + r.volatility.level + ' compared with this data\'s typical level. Bigger swings mean bigger possible losses.' }) : null, list(r.risks.concat(['Largest fall from a peak in this data: ' + (r.drawdown * 100).toFixed(1) + '%.']))),
         sec(15, 'Paper-trading exercise', r.exercise && !r.exercise.error ? p('Example: a hypothetical long of 1 unit at candle ' + (r.exercise.entryIndex + 1) + ', stop 1.5 ATR below, target 3 ATR above, 0.1% fee each way. Result: ' + r.exercise.outcome + '. Simulated profit or loss ' + num(r.exercise.pnl) + ' after ' + num(r.exercise.fees) + ' fees.') : p('Not enough candles for the example.', 'muted'), p('Nothing here is advice or an order. Try your own exercise below.', 'muted'), tradeForm(r)),
         sec(16, 'Data quality and confidence', h('p', { id: 'mkConfidence', text: 'Evidence quality: ' + r.confidence.level }), p(r.confidence.meaning), r.confidence.notes.length ? list(r.confidence.notes) : null));
     }

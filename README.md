@@ -48,8 +48,8 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 
 ```
 python3 -m unittest discover -s tests        # 76 backend tests
-node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js   # 43 JavaScript tests (19 engine, 11 wallet, 13 market)
-python3 tests/e2e/browser_qa.py              # 218 real-browser checks (needs Playwright + Chromium)
+node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js   # 46 JavaScript tests (19 engine, 11 wallet, 16 market)
+python3 tests/e2e/browser_qa.py              # 222 real-browser checks (needs Playwright + Chromium)
 ```
 
 ## Folder map
