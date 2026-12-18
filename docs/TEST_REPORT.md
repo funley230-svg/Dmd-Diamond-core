@@ -7,8 +7,8 @@ Run on 2026-12-12 in the build environment (Linux, Python 3.13, Node 22, Chromiu
 | Suite | Command | Result |
 |---|---|---|
 | Backend unit and API tests | `python3 -m unittest discover -s tests` | **76 passed**, 0 failed, with `ResourceWarning` treated as an error (no leaked database connections) |
-| JavaScript tests | `node --test tests/js/engine.test.js tests/js/chain.test.js` | **30 passed**, 0 failed (19 engine, 11 wallet and explainer) |
-| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **192 passed**, 0 failed |
+| JavaScript tests | `node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js` | **43 passed**, 0 failed (19 engine, 11 wallet and explainer, 13 market) |
+| Real-browser checks | `python3 tests/e2e/browser_qa.py` | **218 passed**, 0 failed |
 
 ## What the backend tests cover
 
@@ -61,3 +61,9 @@ A physical Android phone, Safari, Firefox, a screen reader, load or stress, and 
 - Tested with a **fake wallet** that records every request. A real wallet extension (MetaMask, Coinbase Wallet and so on) has **not** been tried, and neither has a real Base Sepolia read.
 - Proven by tests: the wallet wrapper only allows `eth_requestAccounts`, `eth_accounts`, `eth_chainId` and `eth_call`; signing and sending methods are blocked and never reach the wallet. The browser run asserts the fake wallet saw only read requests.
 - The transaction explainer is rules, not AI. It understands transfer, approve (including unlimited and cancel), transferFrom, setApprovalForAll and plain coin sends, and it warns about mainnet, other networks and the zero address. Anything else is shown as "unknown" with a caution.
+
+## Market Lab (education and paper trading)
+
+- **What was tested**: indicator maths on known inputs (EMA of a constant, RSI of rising and falling series, ATR, VWAP), candle patterns on hand-made candles, swing structure on a hand-made uptrend, candle resampling, paper-trade outcomes (target, stop, both in one candle, still open, fees), input errors, determinism of the synthetic sample, and the browser flow in both modes.
+- **What was NOT tested**: accuracy against real market data. No live data source is connected, so there was no comparison with an exchange or a charting program. The indicator formulas follow the usual definitions (Wilder RSI and ATR, standard EMA and MACD 12/26/9), but small differences from other tools are possible.
+- **Honest limits**: the patterns and scenarios are readable rules, not predictions, and not advice. Synthetic data is always rated "Insufficient data". Leverage, futures, funding fees and order placement are deliberately not built.

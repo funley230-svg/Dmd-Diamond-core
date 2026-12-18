@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 from server import MdimerApp, create_server  # noqa: E402
 
-ROUTES = ["overview", "wallet", "explorer", "guardian", "activity", "network", "learn", "developer", "testnet"]
+ROUTES = ["overview", "wallet", "explorer", "guardian", "activity", "network", "learn", "developer", "testnet", "market"]
 SIZES = {"phone-360": (360, 740), "phone-390": (390, 844), "tablet-768": (768, 1024), "laptop-1280": (1280, 800), "wide-1600": (1600, 900)}
 results: list[tuple[str, bool, str]] = []
 
@@ -377,6 +377,49 @@ def run_testnet(browser, base, mode):
     ctx.close()
 
 
+def _csv(n):
+    import math
+    rows = ["time,open,high,low,close,volume"]
+    price = 100.0
+    for i in range(n):
+        o = price; c = o * (1 + math.sin(i / 7) * 0.004 + 0.0007)
+        rows.append(f"{i},{o:.4f},{max(o, c) * 1.002:.4f},{min(o, c) * 0.998:.4f},{c:.4f},{1000 + (i * 37) % 400}")
+        price = c
+    return "\n".join(rows)
+
+
+def run_market(browser, base, mode):
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}); page = ctx.new_page()
+    watch = Watch(page, mode + "-market")
+    goto(page, base, "market")
+    check(f"[{mode}] market: says plainly that no live data is connected", "No live prices are connected" in page.inner_text("main"))
+    page.get_by_role("button", name="Analyse").click()
+    page.wait_for_selector("#mkConfidence", timeout=8000)
+    check(f"[{mode}] market: synthetic data is shown as DATA UNAVAILABLE and unverified", "DATA UNAVAILABLE" in page.inner_text("#mkData") and "not verified" in page.inner_text("#mkData").lower())
+    check(f"[{mode}] market: the report has all 16 sections", page.locator(".rsec").count() == 16, str(page.locator(".rsec").count()))
+    check(f"[{mode}] market: synthetic data is rated insufficient and confidence is not profit odds", "Insufficient data" in page.inner_text("#mkConfidence") and "not the chance" in page.inner_text(".rsec:nth-of-type(16)"))
+    check(f"[{mode}] market: no guarantee or advice wording", not re.search(r"guaranteed profit|you should buy|you should sell", page.inner_text("#mkReport"), re.I))
+    page.get_by_role("button", name="Run paper trade").click()
+    page.wait_for_selector("#ptOutcome", timeout=6000)
+    check(f"[{mode}] market: paper trade gives a simulated outcome", re.search(r"Stop loss hit|Take profit hit|open", page.inner_text("#ptOutcome")) is not None and "Nothing was sent anywhere" in page.inner_text("#ptOut"))
+    page.fill("#ptQty", "-1")
+    page.get_by_role("button", name="Run paper trade").click()
+    page.wait_for_selector("#ptOut .error-text", timeout=6000)
+    check(f"[{mode}] market: bad paper trade input gives a clear error", "Quantity" in page.inner_text("#ptOut"))
+    check(f"[{mode}] market: no overflow on a phone", not overflow(page))
+    page.select_option("#mkSource", "pasted")
+    page.fill("#mkCsv", "1,2,3")
+    page.get_by_role("button", name="Analyse").click()
+    page.wait_for_selector("#mkErr:not([hidden])", timeout=6000)
+    check(f"[{mode}] market: too little pasted data gives a clear error", "30" in page.inner_text("#mkErr"))
+    page.fill("#mkCsv", _csv(260))
+    page.get_by_role("button", name="Analyse").click()
+    page.wait_for_selector("#mkConfidence", timeout=8000)
+    check(f"[{mode}] market: pasted data is still marked unverified", "not verified" in page.inner_text("#mkData").lower() and "DATA UNAVAILABLE" not in page.inner_text("#mkData"))
+    check(f"[{mode}] market: no console errors", not [x for x in watch.problems if "Failed to load resource" not in x], "; ".join(watch.problems[:3]))
+    ctx.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", default=None)
@@ -397,6 +440,7 @@ def main():
         run_responsive(browser, base, shots, "server")
         keyboard_check(browser, base, "server")
         run_testnet(browser, base, "server")
+        run_market(browser, base, "server")
         # CSP is enforced by the server: a page-level inline script must be blocked.
         ctx = browser.new_context(); page = ctx.new_page(); goto(page, base, "overview")
         blocked = page.evaluate("""() => { try { const s = document.createElement('script'); s.textContent = 'window.__inline = 1'; document.body.appendChild(s); } catch (e) {} return window.__inline === undefined; }""")
@@ -418,6 +462,7 @@ def main():
         run_responsive(browser, file_base, shots, "browser")
         keyboard_check(browser, file_base, "browser")
         run_testnet(browser, file_base, "browser")
+        run_market(browser, file_base, "browser")
         problems = run_flows(browser, file_base, shots, "browser")
         check("[browser] whole session: no unexpected console problems", not problems, "; ".join(problems[:3]))
         browser.close()

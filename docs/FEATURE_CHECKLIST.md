@@ -21,6 +21,7 @@ Status words: **Tested** means an automated test exercises it. **Implemented** m
 | Developer Hub (API reference, read-only Try it) | Tested | Browser flow in both modes |
 | ERC-20 test token contract for Base Sepolia (`chain/`) | Tested (CI, 8 tests) | Source and Hardhat tests written; needs a free GitHub Actions run |
 | Mainnet launch readiness | Implemented (report) | `docs/MAINNET_READINESS.md`: verdict NOT READY |
+| Market Lab (candles, indicators, scenarios, paper trading; education only, no live data) | Tested (formulas on known inputs; not compared with real market data) | Unit and browser tests; unverified-data wording enforced |
 | Installable app and offline cache | Implemented | Manifest and service worker; the worker registration is tested. Install prompt not tested on a phone |
 | Documentation | Implemented | README, architecture, limitations, Android guide, this list |
 | Final package | See delivery message | `MDIMER_DMD_Educational_Prototype.zip` |

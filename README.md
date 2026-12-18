@@ -28,6 +28,7 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 | Learn | Short lessons in English and Urdu with a live hash demo |
 | Developer Hub | API reference and read-only calls you can try |
 | Testnet wallet | Read-only wallet connection, read a test token, explain a transaction with warnings |
+| Market Lab | Education only: candle patterns, indicators, structure, support/resistance, scenarios, paper trading. No live data, no orders |
 | Network | Block anatomy, agreement concepts, health from real tests, simulated nodes |
 
 ## Roadmap and testnet
@@ -47,8 +48,8 @@ Then open `http://localhost:8080`. The server listens on your own device only. S
 
 ```
 python3 -m unittest discover -s tests        # 76 backend tests
-node --test tests/js/engine.test.js tests/js/chain.test.js   # 30 JavaScript tests (19 engine, 11 wallet/explainer)
-python3 tests/e2e/browser_qa.py              # 192 real-browser checks (needs Playwright + Chromium)
+node --test tests/js/engine.test.js tests/js/chain.test.js tests/js/market.test.js   # 43 JavaScript tests (19 engine, 11 wallet, 13 market)
+python3 tests/e2e/browser_qa.py              # 218 real-browser checks (needs Playwright + Chromium)
 ```
 
 ## Folder map

@@ -1,7 +1,7 @@
 /* Offline cache for the app shell. API calls are never cached, so ledger data is always fresh. */
 'use strict';
-var CACHE = 'mdimer-shell-v2';
-var SHELL = ['./', 'index.html', 'css/app.css', 'js/sha256.js', 'js/guardian-rules.js', 'js/engine.js', 'js/api.js', 'js/chain.js', 'js/ui.js', 'js/views.js', 'js/app.js',
+var CACHE = 'mdimer-shell-v3';
+var SHELL = ['./', 'index.html', 'css/app.css', 'js/sha256.js', 'js/guardian-rules.js', 'js/engine.js', 'js/api.js', 'js/chain.js', 'js/market.js', 'js/ui.js', 'js/views.js', 'js/app.js',
   'manifest.webmanifest', 'assets/icons/icon.svg', 'assets/icons/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/favicon-32.png'];
 
 self.addEventListener('install', function (e) {

@@ -155,7 +155,8 @@
               ['#/network', 'Network information', 'Block structure, agreement concepts and a node simulation.'],
               ['#/learn', 'Learn', 'Short lessons in English and Urdu, with a live hash demo.'],
               ['#/developer', 'Developer Hub', 'The API, with read-only calls you can try.'],
-              ['#/testnet', 'Testnet wallet', 'Read-only wallet connection and a plain-language transaction explainer.']
+              ['#/testnet', 'Testnet wallet', 'Read-only wallet connection and a plain-language transaction explainer.'],
+              ['#/market', 'Market Lab', 'Learn candles and indicators, and practise paper trading. Education only.']
             ].map(function (x) {
               return h('li', null, h('a', { class: 'row cols', href: x[0] }, h('div', { class: 'row-main' }, h('span', { class: 'row-title', text: x[1] }), h('span', { class: 'row-sub', text: x[2] })), ui.icon('chev')));
             })))),
@@ -734,5 +735,91 @@
         h('div', { class: 'cluster' }, explainBtn), explainOut)));
   }
 
-  DMD.views = { overview: overview, wallet: wallet, explorer: explorer, guardian: guardian, activity: activity, network: network, learn: learn, developer: developer, testnet: testnet };
+
+  /* ======================= MARKET LAB (education and paper trading only) ======================= */
+  function marketLab(ctx) {
+    var M = DMD.market, current = null;
+    function num(x) { if (x === null || x === undefined || !isFinite(x)) return 'n/a'; var a = Math.abs(x); return Number(x).toFixed(a >= 100 ? 2 : a >= 1 ? 3 : 5); }
+    var pair = h('input', { type: 'text', id: 'mkPair', value: 'SAMPLE/USD', maxlength: '20', autocomplete: 'off' });
+    var source = h('select', { id: 'mkSource' }, h('option', { value: 'synthetic', text: 'Synthetic sample (not a real market)' }), h('option', { value: 'pasted', text: 'Paste my own candles (CSV)' }));
+    var tf = h('select', { id: 'mkTf' }, [[5, '5-minute'], [15, '15-minute'], [60, '1-hour'], [240, '4-hour'], [1440, 'Daily']].map(function (x) { return h('option', { value: String(x[0]), text: x[1] }); }));
+    var csv = h('textarea', { id: 'mkCsv', rows: '6', placeholder: 'time,open,high,low,close,volume\n2026-01-01 00:00,100,101,99,100.5,1200', spellcheck: 'false', maxlength: '300000', hidden: true });
+    var csvField = h('div', { class: 'field', hidden: true }, h('label', { for: 'mkCsv', text: 'Candles, oldest first. At least 30 rows; 200 or more gives a fuller analysis. Volume is optional.' }), csv);
+    source.addEventListener('change', function () { var p = source.value === 'pasted'; csv.hidden = !p; csvField.hidden = !p; });
+    var msg = h('p', { class: 'error-text', role: 'alert', id: 'mkErr', hidden: true });
+    var out = h('div', { id: 'mkReport', 'aria-live': 'polite' });
+    var runBtn = h('button', { class: 'btn primary', type: 'button', id: 'mkRun', text: 'Analyse' });
+
+    function sec(n, title) { var kids = Array.prototype.slice.call(arguments, 2); return h('section', { class: 'rsec' }, h('h3', { text: n + '. ' + title }), kids); }
+    function p(t, cls) { return h('p', { class: cls || '', text: t }); }
+    function list(items) { return h('ul', { class: 'plain-list' }, items.map(function (t) { return h('li', { text: t }); })); }
+    function zoneList(zs, empty) { return zs.length ? list(zs.map(function (z) { return num(z.level) + ' (' + z.touches + ' touch' + (z.touches > 1 ? 'es' : '') + ', ' + (z.confirmed ? 'confirmed by 3 or more reactions' : 'uncertain: fewer than 3 reactions') + ')'; })) : p(empty, 'muted'); }
+    function scen(label, s) { return h('div', null, list(s.evidence.length ? s.evidence : ['No supporting signals found.']), p('What would invalidate it: ' + s.invalid), p('Price zones: ' + s.zones), p('Data limits: this uses only the ' + current.length + ' candles provided.', 'muted')); }
+
+    function render(r) {
+      var ind = r.indicators;
+      return h('div', null,
+        h('div', { class: 'panel', role: 'note', id: 'mkData' }, h('strong', { text: r.verified ? 'Verified data' : 'Data not verified' }), p(r.dataStatus)),
+        sec(1, 'Asset and trading pair', p(r.pair + ' (' + r.candles + ' candles)')),
+        sec(2, 'Price and timestamp', p('Last close in the data: ' + num(r.price) + ' at ' + r.lastTime + '. ' + (r.source === 'synthetic' ? 'This is a synthetic number, not a market price.' : 'Not verified by this app.'))),
+        sec(3, 'Market structure', p('Trend reading: ' + r.structure.trend + (r.structure.labels.length ? ' (recent swings: ' + r.structure.labels.join(', ') + ')' : ' (not enough swings yet)') + '.'), r.structure.events.length ? list(r.structure.events) : p('No break of structure or change of character on the last candle.', 'muted')),
+        sec(4, 'Candlestick analysis', r.patterns.length ? list(r.patterns.slice(-6).map(function (x) { return 'Candle ' + (x.i + 1) + ': ' + x.name + '. ' + x.note; })) : p('No named pattern in the last 30 candles. A pattern never tells you the next candle.', 'muted')),
+        sec(5, 'Support zones', zoneList(r.zones.support, 'No support zone found below the price.')),
+        sec(6, 'Resistance zones', zoneList(r.zones.resistance, 'No resistance zone found above the price.')),
+        sec(7, 'RSI and MACD', list(['RSI (14): ' + num(ind.rsi), 'MACD line ' + num(ind.macd) + ', signal ' + num(ind.macdSignal) + ', histogram ' + num(ind.macdHist)])),
+        sec(8, 'EMA analysis', list(['EMA 20: ' + num(ind.ema20), 'EMA 50: ' + num(ind.ema50), 'EMA 200: ' + num(ind.ema200), 'ATR (14): ' + num(ind.atr)]), h('p', { class: 'muted', text: 'What the signals say together:' }), list(r.signals), p(r.conflict ? 'These signals disagree. When they do, the picture is unclear and the honest answer is "mixed".' : 'The signals lean the same way, which still does not make a prediction.')),
+        sec(9, 'Volume analysis', ind.volume ? list(['Latest volume: ' + num(ind.volume.latest), 'Average of the previous 20: ' + num(ind.volume.average20), 'VWAP over this data: ' + num(ind.vwap), ind.volume.latest > ind.volume.average20 * 1.5 ? 'Latest volume is well above average: the latest move had more participation.' : 'Latest volume is near or below average.']) : p('Volume was not provided, so volume and VWAP are not available.', 'muted')),
+        sec(10, 'Multi-timeframe comparison', list(r.mtf.map(function (x) { return x.name + ': ' + (x.status === 'up' || x.status === 'down' || x.status === 'mixed' ? x.status + ' (' + x.candles + ' candles)' : x.status + '. ' + x.note); }))),
+        sec(11, 'Bullish scenario', scen('bull', r.scenarios.bullish)),
+        sec(12, 'Bearish scenario', scen('bear', r.scenarios.bearish)),
+        sec(13, 'Neutral scenario', scen('neutral', r.scenarios.neutral)),
+        sec(14, 'Main risks', list(r.risks.concat(['Largest fall from a peak in this data: ' + (r.drawdown * 100).toFixed(1) + '%.']))),
+        sec(15, 'Paper-trading exercise', r.exercise && !r.exercise.error ? p('Example: a hypothetical long of 1 unit at candle ' + (r.exercise.entryIndex + 1) + ', stop 1.5 ATR below, target 3 ATR above, 0.1% fee each way. Result: ' + r.exercise.outcome + '. Simulated profit or loss ' + num(r.exercise.pnl) + ' after ' + num(r.exercise.fees) + ' fees.') : p('Not enough candles for the example.', 'muted'), p('Nothing here is advice or an order. Try your own exercise below.', 'muted'), tradeForm(r)),
+        sec(16, 'Data quality and confidence', h('p', { id: 'mkConfidence', text: 'Evidence quality: ' + r.confidence.level }), p(r.confidence.meaning), r.confidence.notes.length ? list(r.confidence.notes) : null));
+    }
+
+    function tradeForm(r) {
+      var idx = h('input', { type: 'number', id: 'ptIdx', value: String(Math.max(20, r.candles - 60)), min: '15', max: String(r.candles - 1), step: '1' });
+      var side = h('select', { id: 'ptSide' }, h('option', { value: 'long', text: 'Long (profit if price rises)' }), h('option', { value: 'short', text: 'Short (profit if price falls)' }));
+      var stop = h('input', { type: 'number', id: 'ptStop', value: '1.5', min: '0.5', max: '10', step: '0.1' });
+      var tgt = h('input', { type: 'number', id: 'ptTgt', value: '3', min: '0.5', max: '20', step: '0.1' });
+      var qty = h('input', { type: 'number', id: 'ptQty', value: '1', min: '0.0001', step: 'any' });
+      var fee = h('input', { type: 'number', id: 'ptFee', value: '0.1', min: '0', max: '2', step: '0.01' });
+      var res = h('div', { id: 'ptOut', 'aria-live': 'polite' });
+      var go = h('button', { class: 'btn', type: 'button', id: 'ptRun', text: 'Run paper trade' });
+      go.addEventListener('click', function () {
+        var t = M.paperTrade(current, { side: side.value, entryIndex: Number(idx.value) - 1, qty: qty.value, stopAtr: stop.value, targetAtr: tgt.value, feePct: fee.value });
+        if (t.error) { res.replaceChildren(h('p', { class: 'error-text', role: 'alert', text: t.error })); return; }
+        res.replaceChildren(h('div', { class: 'panel quiet' },
+          h('h4', { id: 'ptOutcome', text: t.outcome }),
+          list(['Entry (close of candle ' + (t.entryIndex + 1) + '): ' + num(t.entry), 'Stop loss: ' + num(t.stop) + '. Take profit: ' + num(t.target), 'Exit: ' + num(t.exit) + ' at candle ' + (t.exitIndex + 1), 'Position value: ' + num(t.positionValue) + '. Most you could lose at the stop, with fees: ' + num(t.maxLossAtStop), 'Fees: ' + num(t.fees) + '. Simulated profit or loss after fees: ' + num(t.pnl) + (t.rMultiple === null ? '' : ' (' + t.rMultiple.toFixed(2) + ' times the risk)'), 'Reward-to-risk planned: ' + t.rewardToRisk.toFixed(2) + ' to 1']),
+          p('Simulated on past candles only. If the stop and target were both reachable in one candle, the stop is counted first. Nothing was sent anywhere.', 'muted')));
+      });
+      return h('div', { class: 'hash-demo' }, h('h4', { text: 'Your paper trade (spot only, no leverage)' }),
+        h('div', { class: 'field' }, h('label', { for: 'ptIdx', text: 'Entry candle number' }), idx), h('div', { class: 'field' }, h('label', { for: 'ptSide', text: 'Direction' }), side),
+        h('div', { class: 'field' }, h('label', { for: 'ptStop', text: 'Stop loss distance (times ATR)' }), stop), h('div', { class: 'field' }, h('label', { for: 'ptTgt', text: 'Take profit distance (times ATR)' }), tgt),
+        h('div', { class: 'field' }, h('label', { for: 'ptQty', text: 'Quantity (units)' }), qty), h('div', { class: 'field' }, h('label', { for: 'ptFee', text: 'Fee per side (%)' }), fee), h('div', { class: 'cluster' }, go), res);
+    }
+
+    runBtn.addEventListener('click', function () {
+      msg.hidden = true; out.replaceChildren();
+      var candles, errors = [];
+      if (source.value === 'synthetic') candles = M.syntheticCandles(300, 11);
+      else { var pr = M.parseCandles(csv.value); candles = pr.candles; errors = pr.errors; }
+      var r = M.report(candles, { pair: (pair.value || 'UNSPECIFIED').trim().slice(0, 20), source: source.value, baseMinutes: Number(tf.value) });
+      if (r.error) { msg.hidden = false; msg.textContent = r.error + (errors.length ? ' ' + errors.join(' ') : ''); return; }
+      if (errors.length) { msg.hidden = false; msg.textContent = 'Some lines were skipped: ' + errors.join(' '); }
+      current = candles; out.replaceChildren(render(r));
+    });
+
+    return Promise.resolve(h('div', null,
+      pageHead('Market Lab', 'Learn to read candles, indicators and risk, and practise on paper. This is education. It does not tell you what to buy or sell.'),
+      h('div', { class: 'panel quiet' }, p('No live prices are connected here, so nothing is a real market price. You can analyse a synthetic sample, or paste candles from a source you trust. It never places orders, never asks for passwords or API keys, and does not model leverage or futures, which can lose more than you put in.')),
+      section('Choose data', 'Analysis is computed in your browser.',
+        h('div', { class: 'field' }, h('label', { for: 'mkPair', text: 'Pair name (a label only)' }), pair), h('div', { class: 'field' }, h('label', { for: 'mkSource', text: 'Data' }), source),
+        h('div', { class: 'field' }, h('label', { for: 'mkTf', text: 'Candle size of your data' }), tf), csvField, h('div', { class: 'cluster' }, runBtn), msg),
+      out));
+  }
+
+  DMD.views = { overview: overview, wallet: wallet, explorer: explorer, guardian: guardian, activity: activity, network: network, learn: learn, developer: developer, testnet: testnet, market: marketLab };
 })(typeof window !== 'undefined' ? window : globalThis);
